@@ -1,0 +1,21 @@
+{
+  "prepared": [
+    {
+      "file": "Bundled remux of Wikimedia Commons FurElise.ogg",
+      "title": "Für Elise",
+      "artist": "Beethoven",
+      "rank": null,
+      "sha256": "7364935889cd997e119a6d2ba1725d6a70c1b261b21377c82b892b64393c207b",
+      "analysis": {
+        "estimatedBpm": 142.9,
+        "beatConfidence": 0.147,
+        "onsetCount": 761,
+        "warning": "automatic chart requires listening review"
+      },
+      "source": "https://commons.wikimedia.org/wiki/File:FurElise.ogg",
+      "sourceLicense": "CC0"
+    }
+  ],
+  "failed": [],
+  "note": "Automatic charts require listening review. Catalog matches are provisional; verify recording version and duration."
+}

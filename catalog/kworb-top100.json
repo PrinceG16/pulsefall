@@ -1,0 +1,807 @@
+{
+  "source": "https://kworb.net/spotify/songs.html",
+  "retrieved_at": "2026-12-02T11:57:21+00:00",
+  "source_sha256": "d397e1701f5af3bb9e2282c3ff694e78334b2134d655b292fa995ce63215ce91",
+  "entries": [
+    {
+      "rank": 1,
+      "artist": "The Weeknd",
+      "title": "Blinding Lights",
+      "streams": 5704178774,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 2,
+      "artist": "Ed Sheeran",
+      "title": "Shape of You",
+      "streams": 5212961706,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 3,
+      "artist": "The Neighbourhood",
+      "title": "Sweater Weather",
+      "streams": 5070873695,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 4,
+      "artist": "The Weeknd",
+      "title": "Starboy",
+      "streams": 4896988069,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 5,
+      "artist": "Harry Styles",
+      "title": "As It Was",
+      "streams": 4737509758,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 6,
+      "artist": "Drake",
+      "title": "One Dance",
+      "streams": 4592320148,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 7,
+      "artist": "Post Malone",
+      "title": "Sunflower",
+      "streams": 4580917822,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 8,
+      "artist": "Lewis Capaldi",
+      "title": "Someone You Loved",
+      "streams": 4515322528,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 9,
+      "artist": "Ed Sheeran",
+      "title": "Perfect",
+      "streams": 4206118231,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 10,
+      "artist": "Lady Gaga",
+      "title": "Die With A Smile",
+      "streams": 4183572385,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 11,
+      "artist": "The Kid LAROI",
+      "title": "STAY",
+      "streams": 4153541797,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 12,
+      "artist": "Arctic Monkeys",
+      "title": "I Wanna Be Yours",
+      "streams": 4146385055,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 13,
+      "artist": "Billie Eilish",
+      "title": "BIRDS OF A FEATHER",
+      "streams": 4138239786,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 14,
+      "artist": "Coldplay",
+      "title": "Yellow",
+      "streams": 4118360071,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 15,
+      "artist": "Lord Huron",
+      "title": "The Night We Met",
+      "streams": 4065358345,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 16,
+      "artist": "Vance Joy",
+      "title": "Riptide",
+      "streams": 4035547819,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 17,
+      "artist": "Imagine Dragons",
+      "title": "Believer",
+      "streams": 4030986379,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 18,
+      "artist": "Glass Animals",
+      "title": "Heat Waves",
+      "streams": 4015431776,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 19,
+      "artist": "The Chainsmokers",
+      "title": "Closer",
+      "streams": 3980376867,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 20,
+      "artist": "Billie Eilish",
+      "title": "lovely",
+      "streams": 3954444836,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 21,
+      "artist": "The Police",
+      "title": "Every Breath You Take",
+      "streams": 3909235211,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 22,
+      "artist": "The Goo Goo Dolls",
+      "title": "Iris",
+      "streams": 3902208024,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 23,
+      "artist": "The Chainsmokers",
+      "title": "Something Just Like This",
+      "streams": 3857474265,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 24,
+      "artist": "Tom Odell",
+      "title": "Another Love",
+      "streams": 3793497356,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 25,
+      "artist": "James Arthur",
+      "title": "Say You Won't Let Go",
+      "streams": 3756680625,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 26,
+      "artist": "OneRepublic",
+      "title": "Counting Stars",
+      "streams": 3750941352,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 27,
+      "artist": "Hozier",
+      "title": "Take Me To Church",
+      "streams": 3670164172,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 28,
+      "artist": "Bruno Mars",
+      "title": "Locked out of Heaven",
+      "streams": 3636741945,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 29,
+      "artist": "The Killers",
+      "title": "Mr. Brightside",
+      "streams": 3634862989,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 30,
+      "artist": "Coldplay",
+      "title": "Viva La Vida",
+      "streams": 3634210294,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 31,
+      "artist": "Ed Sheeran",
+      "title": "Photograph",
+      "streams": 3632262035,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 32,
+      "artist": "Macklemore",
+      "title": "Can't Hold Us",
+      "streams": 3606868525,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 33,
+      "artist": "Bruno Mars",
+      "title": "Just the Way You Are",
+      "streams": 3591331693,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 34,
+      "artist": "Tones And I",
+      "title": "Dance Monkey",
+      "streams": 3554113997,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 35,
+      "artist": "Taylor Swift",
+      "title": "Cruel Summer",
+      "streams": 3549637608,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 36,
+      "artist": "The Weeknd",
+      "title": "Die For You",
+      "streams": 3527928682,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 37,
+      "artist": "Bruno Mars",
+      "title": "That's What I Like",
+      "streams": 3499869991,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 38,
+      "artist": "Post Malone",
+      "title": "rockstar",
+      "streams": 3495234671,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 39,
+      "artist": "Linkin Park",
+      "title": "In the End",
+      "streams": 3492295835,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 40,
+      "artist": "Shawn Mendes",
+      "title": "Señorita",
+      "streams": 3485756474,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 41,
+      "artist": "Harry Styles",
+      "title": "Watermelon Sugar",
+      "streams": 3452579349,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 42,
+      "artist": "Justin Bieber",
+      "title": "Love Yourself",
+      "streams": 3444577377,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 43,
+      "artist": "Michael Jackson",
+      "title": "Billie Jean",
+      "streams": 3405631200,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 44,
+      "artist": "Bruno Mars",
+      "title": "When I Was Your Man",
+      "streams": 3384295982,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 45,
+      "artist": "Dua Lipa",
+      "title": "Don't Start Now",
+      "streams": 3376480883,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 46,
+      "artist": "Post Malone",
+      "title": "Circles",
+      "streams": 3355995406,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 47,
+      "artist": "Queen",
+      "title": "Bohemian Rhapsody",
+      "streams": 3351089238,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 48,
+      "artist": "DJ Snake",
+      "title": "Let Me Love You",
+      "streams": 3321811692,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 49,
+      "artist": "Eminem",
+      "title": "Without Me",
+      "streams": 3318716173,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 50,
+      "artist": "Avicii",
+      "title": "Wake Me Up",
+      "streams": 3303649988,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 51,
+      "artist": "Shawn Mendes",
+      "title": "Treat You Better",
+      "streams": 3291928819,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 52,
+      "artist": "Ed Sheeran",
+      "title": "Thinking out Loud",
+      "streams": 3288582095,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 53,
+      "artist": "Radiohead",
+      "title": "Creep",
+      "streams": 3286534375,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 54,
+      "artist": "Travis Scott",
+      "title": "goosebumps",
+      "streams": 3285081944,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 55,
+      "artist": "Kendrick Lamar",
+      "title": "All The Stars",
+      "streams": 3275037070,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 56,
+      "artist": "Sabrina Carpenter",
+      "title": "Espresso",
+      "streams": 3272973133,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 57,
+      "artist": "Benson Boone",
+      "title": "Beautiful Things",
+      "streams": 3272439259,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 58,
+      "artist": "John Legend",
+      "title": "All Of Me",
+      "streams": 3260842513,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 59,
+      "artist": "Twenty One Pilots",
+      "title": "Stressed Out",
+      "streams": 3252419693,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 60,
+      "artist": "Drake",
+      "title": "God's Plan",
+      "streams": 3247595377,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 61,
+      "artist": "Arctic Monkeys",
+      "title": "Do I Wanna Know?",
+      "streams": 3247560352,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 62,
+      "artist": "The Weeknd",
+      "title": "The Hills",
+      "streams": 3234968534,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 63,
+      "artist": "Lady Gaga",
+      "title": "Shallow",
+      "streams": 3226984355,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 64,
+      "artist": "Oasis",
+      "title": "Wonderwall",
+      "streams": 3222548121,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 65,
+      "artist": "Tyler, The Creator",
+      "title": "See You Again",
+      "streams": 3218129426,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 66,
+      "artist": "Imagine Dragons",
+      "title": "Demons",
+      "streams": 3212787437,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 67,
+      "artist": "Nirvana",
+      "title": "Smells Like Teen Spirit",
+      "streams": 3198615636,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 68,
+      "artist": "Imagine Dragons",
+      "title": "Thunder",
+      "streams": 3169659634,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 69,
+      "artist": "Juice WRLD",
+      "title": "Lucid Dreams",
+      "streams": 3166854588,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 70,
+      "artist": "French Montana",
+      "title": "Unforgettable",
+      "streams": 3165072937,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 71,
+      "artist": "Arctic Monkeys",
+      "title": "505",
+      "streams": 3163213103,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 72,
+      "artist": "Jung Kook",
+      "title": "Seven",
+      "streams": 3159520933,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 73,
+      "artist": "Justin Bieber",
+      "title": "Sorry",
+      "streams": 3158636441,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 74,
+      "artist": "Dream Supplier",
+      "title": "Clean Baby Sleep White Noise (Loopable)",
+      "streams": 3147098224,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 75,
+      "artist": "J. Cole",
+      "title": "No Role Modelz",
+      "streams": 3117235273,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 76,
+      "artist": "Djo",
+      "title": "End of Beginning",
+      "streams": 3106929865,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 77,
+      "artist": "Eminem",
+      "title": "Lose Yourself",
+      "streams": 3091364148,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 78,
+      "artist": "Shawn Mendes",
+      "title": "There's Nothing Holdin' Me Back",
+      "streams": 3089291833,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 79,
+      "artist": "Coldplay",
+      "title": "The Scientist",
+      "streams": 3087402070,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 80,
+      "artist": "Journey",
+      "title": "Don't Stop Believin'",
+      "streams": 3082512455,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 81,
+      "artist": "Fleetwood Mac",
+      "title": "Dreams",
+      "streams": 3052156018,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 82,
+      "artist": "Miley Cyrus",
+      "title": "Flowers",
+      "streams": 3044042979,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 83,
+      "artist": "Kendrick Lamar",
+      "title": "HUMBLE.",
+      "streams": 3031554679,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 84,
+      "artist": "Olivia Rodrigo",
+      "title": "drivers license",
+      "streams": 3029928023,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 85,
+      "artist": "Linkin Park",
+      "title": "Numb",
+      "streams": 3016524268,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 86,
+      "artist": "a-ha",
+      "title": "Take on Me",
+      "streams": 3015215405,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 87,
+      "artist": "Billie Eilish",
+      "title": "bad guy",
+      "streams": 3012355231,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 88,
+      "artist": "The Weeknd",
+      "title": "One Of The Girls",
+      "streams": 2993510259,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 89,
+      "artist": "Ariana Grande",
+      "title": "7 rings",
+      "streams": 2985246966,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 90,
+      "artist": "Guns N' Roses",
+      "title": "Sweet Child O' Mine",
+      "streams": 2984765978,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 91,
+      "artist": "SZA",
+      "title": "Kill Bill",
+      "streams": 2957297022,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 92,
+      "artist": "Passenger",
+      "title": "Let Her Go",
+      "streams": 2950966434,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 93,
+      "artist": "The Weeknd",
+      "title": "Save Your Tears",
+      "streams": 2920723866,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 94,
+      "artist": "Maroon 5",
+      "title": "Payphone",
+      "streams": 2897481590,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 95,
+      "artist": "Elton John",
+      "title": "Cold Heart",
+      "streams": 2868527911,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 96,
+      "artist": "Major Lazer",
+      "title": "Lean On",
+      "streams": 2864797274,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 97,
+      "artist": "Don Omar",
+      "title": "Danza Kuduro",
+      "streams": 2864765145,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 98,
+      "artist": "Mark Ronson",
+      "title": "Uptown Funk",
+      "streams": 2863398257,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 99,
+      "artist": "TOTO",
+      "title": "Africa",
+      "streams": 2846784225,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    },
+    {
+      "rank": 100,
+      "artist": "Calvin Harris",
+      "title": "One Kiss",
+      "streams": 2843553778,
+      "status": "unavailable",
+      "reason": "Full recording and matching chart have not been acquired and validated."
+    }
+  ]
+}
