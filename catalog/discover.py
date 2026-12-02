@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Try to obtain official full-length Topic recordings for the ranked catalog.
+"""Try Topic and SoundCloud candidates for the ranked catalog.
 
 Requires yt-dlp and ffmpeg. An iTunes album-track metadata match supplies an
 independent duration check; its preview audio is never downloaded. The output
@@ -17,7 +17,7 @@ def norm(value):
     value = ''.join(c for c in value if not unicodedata.combining(c))
     return re.sub(r'[^a-z0-9]+', ' ', value).strip()
 
-def apple_reference(artist, title):
+def apple_references(artist, title):
     query = urlencode({'term': artist + ' ' + title, 'entity': 'song', 'limit': 50})
     request = Request('https://itunes.apple.com/search?' + query, headers={'User-Agent':'offline-rhythm-catalog/1.0'})
     with urlopen(request, timeout=20) as response: results = json.load(response).get('results', [])
@@ -25,10 +25,7 @@ def apple_reference(artist, title):
                and norm(r.get('trackName','')) == norm(title)
                and r.get('trackTimeMillis', 0) >= 90000 and r.get('collectionName')]
     if not matches: raise ValueError('No exact artist/title album-track reference found on iTunes')
-    durations = {round(r['trackTimeMillis'] / 1000, 1) for r in matches}
-    if max(durations) - min(durations) > 2:
-        raise ValueError('Multiple conflicting reference durations; manual review required')
-    return matches[0]
+    return matches
 
 def run(cmd, timeout=120):
     try:
@@ -39,42 +36,63 @@ def run(cmd, timeout=120):
 
 def attempt(entry, output):
     artist, title = entry['artist'], entry['title']
-    reference = apple_reference(artist, title)
-    query = f"ytsearch10:{artist} {title} official audio topic"
-    search = json.loads(run(['yt-dlp','--no-warnings','--dump-single-json','--flat-playlist',query], 60).stdout)
-    candidates = []
-    for candidate in search.get('entries', []):
-        channel = candidate.get('channel') or candidate.get('uploader') or ''
-        name = candidate.get('title') or ''
-        # Topic channels provide distributor-supplied audio. Avoid ambiguous versions.
-        if norm(channel) != norm(artist + ' Topic') or norm(name) != norm(title): continue
-        if BAD.search(name) and not BAD.search(title): continue
-        if abs((candidate.get('duration') or 0) - reference['trackTimeMillis']/1000) > 2: continue
-        if candidate.get('id'): candidates.append(candidate)
-    if not candidates: raise ValueError('No exact artist Topic/title candidate with matching duration')
+    references = apple_references(artist, title)
+    queries = [('youtube', f"ytsearch10:{artist} {title} official audio topic"),
+               ('soundcloud', f"scsearch10:{artist} {title}")]
     errors = []
-    for candidate in candidates:
-        url = 'https://www.youtube.com/watch?v=' + candidate['id']
+    for service, query in queries:
         try:
-            with tempfile.TemporaryDirectory() as tmp:
-                template = str(Path(tmp) / 'audio.%(ext)s')
-                run(['yt-dlp','--no-playlist','--no-warnings','-f','bestaudio','-o',template,url], 300)
-                files = list(Path(tmp).glob('audio.*'))
-                if len(files) != 1: raise ValueError('Download did not produce exactly one audio file')
-                audio = files[0]
-                run(['ffmpeg','-v','error','-xerror','-i',str(audio),'-f','null','-'], 300)
-                probe = json.loads(run(['ffprobe','-v','error','-show_entries','format=duration','-of','json',str(audio)]).stdout)
-                duration = float(probe['format']['duration'])
-                if abs(duration - reference['trackTimeMillis']/1000) > 2:
-                    raise ValueError('Decoded duration differs from reference by more than two seconds')
-                target = output / f"{entry['rank']:03d}-{re.sub('[^a-z0-9]+','-',norm(artist + ' ' + title)).strip('-')}{audio.suffix}"
-                shutil.copyfile(audio, target)
-                return {'rank':entry['rank'],'status':'audio_acquired_chart_unvalidated','path':target.name,
-                        'sha256':hashlib.sha256(target.read_bytes()).hexdigest(),'duration_seconds':duration,
-                        'source':url,'channel':candidate.get('channel') or candidate.get('uploader'),
-                        'reference':reference.get('trackViewUrl'),'album':reference.get('collectionName')}
-        except (ValueError, KeyError, subprocess.SubprocessError, OSError) as exc:
-            errors.append(f'{url}: {exc}')
+            search = json.loads(run(['yt-dlp','--no-warnings','--dump-single-json','--flat-playlist',query], 90).stdout)
+        except (ValueError, subprocess.SubprocessError, OSError) as exc:
+            errors.append(f'{service} search: {exc}'); continue
+        eligible = []
+        for candidate in search.get('entries', []):
+            channel = candidate.get('channel') or candidate.get('uploader') or ''
+            name = candidate.get('title') or ''
+            if BAD.search(name) and not BAD.search(title): continue
+            if service == 'youtube':
+                matched = norm(channel) == norm(artist + ' Topic') and norm(name) == norm(title)
+                url = 'https://www.youtube.com/watch?v=' + str(candidate.get('id') or '')
+            else:
+                # Exact artist-name accounts and a known label upload are only candidates:
+                # names can be impersonated and must be reviewed before release.
+                matched = (norm(channel) == norm(artist) and norm(name) == norm(title)) or (
+                    norm(channel) == 'big beat records' and norm(name) == norm(artist + ' ' + title))
+                url = candidate.get('webpage_url') or ''
+                matched = matched and url.startswith('https://soundcloud.com/')
+            if not matched or not candidate.get('duration'): continue
+            reference = min(references, key=lambda r: abs(candidate['duration'] - r['trackTimeMillis']/1000))
+            if abs(candidate['duration'] - reference['trackTimeMillis']/1000) <= 1:
+                eligible.append((candidate, reference, url))
+        if not eligible:
+            errors.append(f'{service}: no exact artist/title candidate within one second of an album reference')
+        for candidate, reference, url in eligible:
+            try:
+                with tempfile.TemporaryDirectory() as tmp:
+                    template = str(Path(tmp) / 'audio.%(ext)s')
+                    run(['yt-dlp','--no-playlist','--no-warnings','-f','bestaudio','-o',template,url], 300)
+                    files = list(Path(tmp).glob('audio.*'))
+                    if len(files) != 1: raise ValueError('Download did not produce exactly one audio file')
+                    audio = files[0]
+                    # Measure actual decoded samples, not just the container's declared length.
+                    pcm = Path(tmp) / 'decoded.pcm'
+                    run(['ffmpeg','-v','error','-xerror','-i',str(audio),'-map','0:a:0',
+                         '-ac','1','-ar','8000','-f','s16le',str(pcm)], 300)
+                    duration = pcm.stat().st_size / 16000
+                    if abs(duration - reference['trackTimeMillis']/1000) > 1:
+                        raise ValueError('Decoded sample duration differs from reference by more than one second')
+                    target = output / f"{entry['rank']:03d}-{re.sub('[^a-z0-9]+','-',norm(artist + ' ' + title)).strip('-')}{audio.suffix}"
+                    shutil.copyfile(audio, target)
+                    return {'rank':entry['rank'],'status':'audio_acquired_identity_and_chart_unvalidated','path':target.name,
+                            'sha256':hashlib.sha256(target.read_bytes()).hexdigest(),'decoded_duration_seconds':duration,
+                            'source':url,'channel':candidate.get('channel') or candidate.get('uploader'),
+                            'reference':reference.get('trackViewUrl'),'album':reference.get('collectionName'),
+                            'reference_duration_seconds':reference['trackTimeMillis']/1000,
+                            'other_reference_durations_seconds':sorted({r['trackTimeMillis']/1000 for r in references}),
+                            'earlier_attempts':errors,
+                            'warning':'Artist identity, recording version, redistribution rights and matching chart require review.'}
+            except (ValueError, KeyError, subprocess.SubprocessError, OSError) as exc:
+                errors.append(f'{url}: {exc}')
     raise ValueError('; '.join(errors))
 
 def main():

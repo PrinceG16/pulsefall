@@ -21,6 +21,11 @@ public class GameView extends View {
         long positionMs();
         long durationMs();
         boolean isPlaying();
+        default long positionAtUptimeMs(long eventUptime, long finishObservedUptime) {
+            return finishObservedUptime < 0
+                    ? positionMs()-(SystemClock.uptimeMillis()-eventUptime)
+                    : Math.min(durationMs(), durationMs()-(finishObservedUptime-eventUptime));
+        }
     }
     public interface Callbacks {
         void onFinished(int score, int hits, int total);
@@ -39,6 +44,7 @@ public class GameView extends View {
     private static class Note {
         long at, duration;
         int lane, state; // 0 pending, 1 held, 2 complete, 3 missed
+        int points;
         Note(long at, int lane, long duration) { this.at=at; this.lane=lane; this.duration=duration; }
     }
     private final ArrayList<Note> notes = new ArrayList<>();
@@ -56,6 +62,7 @@ public class GameView extends View {
     private final Callbacks callbacks;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
+    private final Path holdArrow = new Path();
     private int score, hits, combo, bestCombo;
     private String feedback = "";
     private long feedbackUntil;
@@ -117,10 +124,11 @@ public class GameView extends View {
                 drawRound(canvas,l+dp(8),tail,r-dp(8),boundedHead,dp(8),(LANE[note.lane]&0x00ffffff)|0x70000000);
                 drawRound(canvas,l+dp(8),tail-dp(4),r-dp(8),tail+dp(4),dp(4),LANE[note.lane]);
                 // A notched end makes holds distinguishable without relying on color.
-                Path p=new Path(); p.moveTo((l+r)/2,tail-dp(8)); p.lineTo((l+r)/2-dp(6),tail); p.lineTo((l+r)/2+dp(6),tail); p.close(); color(LANE[note.lane]); canvas.drawPath(p,paint);
+                holdArrow.reset(); holdArrow.moveTo((l+r)/2,tail-dp(8)); holdArrow.lineTo((l+r)/2-dp(6),tail); holdArrow.lineTo((l+r)/2+dp(6),tail); holdArrow.close(); color(LANE[note.lane]); canvas.drawPath(holdArrow,paint);
             }
-            drawRound(canvas,l,head-dp(12),r,head+dp(12),dp(7),LANE[note.lane]);
-            drawRound(canvas,l+dp(3),head-dp(9),r-dp(3),head-dp(6),dp(2),0x99ffffff);
+            float displayedHead=note.state==1 ? hitY : head;
+            drawRound(canvas,l,displayedHead-dp(12),r,displayedHead+dp(12),dp(7),LANE[note.lane]);
+            drawRound(canvas,l+dp(3),displayedHead-dp(9),r-dp(3),displayedHead-dp(6),dp(2),0x99ffffff);
         }
         canvas.restore();
         text(canvas,"PULSEFALL",left,dp(31),dp(14),0xff9aa9c7,Paint.Align.LEFT);
@@ -141,7 +149,7 @@ public class GameView extends View {
     }
     private void showFeedback(String value) { feedback=value; feedbackUntil=SystemClock.uptimeMillis()+420; }
     private void successful(Note n, String grade) {
-        n.state=2; hits++; combo++; bestCombo=Math.max(bestCombo,combo); score+=1000; showFeedback(grade);
+        n.state=2; hits++; combo++; bestCombo=Math.max(bestCombo,combo); score+=n.points; showFeedback(grade);
     }
     private void fail(Note n, String reason) {
         if (n.state==2 || n.state==3) return;
@@ -170,7 +178,7 @@ public class GameView extends View {
                 int comparison=Long.compare(a.at,b.at);
                 return comparison != 0 ? comparison : Long.compare(a.order,b.order);
             });
-            for (Note n:notes) n.state=0;
+            for (Note n:notes) { n.state=0; n.points=0; }
             fingers.clear(); score=hits=combo=bestCombo=0; lastAdvance=Long.MIN_VALUE;
             for (Input previous:inputHistory) { advance(previous.at); apply(previous); }
             advance(horizon);
@@ -197,6 +205,7 @@ public class GameView extends View {
         if (best==null || diff>WINDOW) { combo=0; showFeedback("MISS"); return; }
         long error=input.at-best.at;
         String grade=diff<=45?"PERFECT":(error<0?"EARLY":"LATE");
+        best.points=diff<=45?1000:700;
         if (best.duration>0) { best.state=1; fingers.put(input.pointer,best); showFeedback(grade); }
         else successful(best,grade);
     }
@@ -211,9 +220,7 @@ public class GameView extends View {
         float x=e.getX(index), py=e.getY(index);
         if ((action==MotionEvent.ACTION_DOWN || action==MotionEvent.ACTION_POINTER_DOWN)
                 && py<top && x>getWidth()-dp(72)) { callbacks.onPause(); return true; }
-        long at=finishObservedUptime < 0
-                ? timeline.positionMs()-(SystemClock.uptimeMillis()-e.getEventTime())
-                : Math.min(timeline.durationMs(), timeline.durationMs()-(finishObservedUptime-e.getEventTime()));
+        long at=timeline.positionAtUptimeMs(e.getEventTime(),finishObservedUptime);
         if (action==MotionEvent.ACTION_DOWN || action==MotionEvent.ACTION_POINTER_DOWN) {
             if (x<left || x>=getWidth()-left || py<top) return true;
             int lane=Math.min(3,(int)((x-left)/laneWidth));

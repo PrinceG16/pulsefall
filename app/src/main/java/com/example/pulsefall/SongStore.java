@@ -33,7 +33,8 @@ final class SongStore {
         return new Song(dir,audio,chart);
     }
     static String readText(File file) throws IOException {try(InputStream in=new FileInputStream(file); ByteArrayOutputStream out=new ByteArrayOutputStream()) {byte[] b=new byte[8192]; int n; while((n=in.read(b))!=-1) out.write(b,0,n); return out.toString("UTF-8");}}
-    private static String hash(File f) throws Exception {MessageDigest md=MessageDigest.getInstance("SHA-256"); try(InputStream in=new FileInputStream(f)) {byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1) md.update(b,0,n);} StringBuilder s=new StringBuilder();for(byte b:md.digest())s.append(String.format(Locale.US,"%02x",b&255));return s.toString();}
+    private static void checkInterrupted() throws InterruptedIOException {if(Thread.currentThread().isInterrupted())throw new InterruptedIOException("Import cancelled");}
+    static String hash(File f) throws Exception {MessageDigest md=MessageDigest.getInstance("SHA-256"); try(InputStream in=new FileInputStream(f)) {byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1) {checkInterrupted();md.update(b,0,n);}} StringBuilder s=new StringBuilder();for(byte b:md.digest())s.append(String.format(Locale.US,"%02x",b&255));return s.toString();}
     private static void validate(Song song) throws Exception {
         String expected=song.id(); if(!expected.matches("[a-fA-F0-9]{64}") || !hash(song.audio).equalsIgnoreCase(expected)) throw new IOException("Audio fingerprint does not match chart");
         long duration=song.chart.optLong("durationMs",-1); if(duration<=0) throw new IOException("Missing duration");
@@ -56,23 +57,24 @@ final class SongStore {
             long total=0; int files=0;
             try(ZipInputStream zip=new ZipInputStream(new BufferedInputStream(input))) {ZipEntry e;byte[] b=new byte[32768];
                 while((e=zip.getNextEntry())!=null) {
+                    checkInterrupted();
                     File target=new File(temp,e.getName()); if(!target.getCanonicalPath().startsWith(temp.getCanonicalPath()+File.separator)) throw new IOException("Invalid pack path");
                     if(e.isDirectory()) {if(!target.mkdirs() && !target.isDirectory()) throw new IOException("Cannot extract folder");continue;}
                     if(++files>2000) throw new IOException("Too many files in pack"); target.getParentFile().mkdirs();
-                    try(OutputStream out=new BufferedOutputStream(new FileOutputStream(target))) {int n;while((n=zip.read(b))!=-1) {total+=n;if(total>2_000_000_000L) throw new IOException("Pack too large");out.write(b,0,n);}}
+                    try(OutputStream out=new BufferedOutputStream(new FileOutputStream(target))) {int n;while((n=zip.read(b))!=-1) {checkInterrupted();total+=n;if(total>2_000_000_000L) throw new IOException("Pack too large");out.write(b,0,n);}}
                 }
             }
             ArrayList<File> charts=new ArrayList<>();findCharts(temp,charts); int count=0; ArrayList<String> failures=new ArrayList<>();
-            for(File f:charts) try {Song s=read(f.getParentFile());validate(s); try(AudioClock decoded=AudioClock.decode(s.audio,cache)) { if(Math.abs(decoded.durationMs()-s.chart.optLong("durationMs"))>2000) throw new IOException("Decoded duration does not match chart"); } File dest=new File(root,s.id().toLowerCase(Locale.US));
+            for(File f:charts) try {checkInterrupted();Song s=read(f.getParentFile());validate(s); try(AudioClock decoded=AudioClock.decodeCached(s.audio,cache,s.id())) { if(Math.abs(decoded.durationMs()-s.chart.optLong("durationMs"))>2000) throw new IOException("Decoded duration does not match chart"); } File dest=new File(root,s.id().toLowerCase(Locale.US));
                 if(!dest.exists()) {File staging=new File(root,"staging-"+System.nanoTime()); if(!staging.mkdirs()) throw new IOException("Cannot create song folder");
                     try {copy(s.audio,new File(staging,"audio")); JSONObject saved=new JSONObject(s.chart.toString()); saved.put("audio","audio");try(OutputStream o=new FileOutputStream(new File(staging,"chart.json"))) {o.write(saved.toString().getBytes("UTF-8"));} if(!staging.renameTo(dest)) throw new IOException("Cannot save song");} finally {delete(staging);}}
                 count++;
-            } catch(Exception ex) {failures.add(f.getParentFile().getName()+": "+ex.getMessage());}
+            } catch(Exception ex) {checkInterrupted();failures.add(f.getParentFile().getName()+": "+ex.getMessage());}
             if(!failures.isEmpty()) throw new IOException(count+" imported; "+failures.size()+" rejected. "+failures.get(0));
             if(count==0) throw new IOException("No chart.json files in pack"); return count;
         } finally {delete(temp);}
     }
     private static void findCharts(File d,List<File> result) {File[] fs=d.listFiles();if(fs!=null) for(File f:fs) {if(f.isDirectory())findCharts(f,result);else if(f.getName().equals("chart.json"))result.add(f);}}
-    private static void copy(File src,File dst) throws IOException {try(InputStream in=new FileInputStream(src);OutputStream out=new FileOutputStream(dst)){byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}}
+    private static void copy(File src,File dst) throws IOException {try(InputStream in=new FileInputStream(src);OutputStream out=new FileOutputStream(dst)){byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1){checkInterrupted();out.write(b,0,n);}}}
     private static void delete(File f) {if(f.isDirectory()){File[] fs=f.listFiles();if(fs!=null)for(File c:fs)delete(c);}f.delete();}
 }

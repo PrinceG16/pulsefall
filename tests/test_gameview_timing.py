@@ -20,7 +20,7 @@ STUBS = {
 'android/graphics/Color.java': '''package android.graphics; public class Color { public static int rgb(int r,int g,int b){return 0xff000000|(r<<16)|(g<<8)|b;} }''',
 'android/graphics/Canvas.java': '''package android.graphics; public class Canvas { public void drawText(String s,float x,float y,Paint p){} public void drawRoundRect(RectF r,float rx,float ry,Paint p){} public void drawColor(int c){} public void drawRect(float a,float b,float c,float d,Paint p){} public void save(){} public void clipRect(float a,float b,float c,float d){} public void restore(){} public void drawPath(Path p,Paint q){} }''',
 'android/graphics/Paint.java': '''package android.graphics; public class Paint { public static final int ANTI_ALIAS_FLAG=1; public enum Style{FILL} public enum Align{LEFT,RIGHT,CENTER} public Paint(int f){} public void setColor(int c){} public void setStyle(Style s){} public void setTextAlign(Align a){} public void setTextSize(float s){} public void setFakeBoldText(boolean b){} }''',
-'android/graphics/Path.java': '''package android.graphics; public class Path { public void moveTo(float x,float y){} public void lineTo(float x,float y){} public void close(){} }''',
+'android/graphics/Path.java': '''package android.graphics; public class Path { public void reset(){} public void moveTo(float x,float y){} public void lineTo(float x,float y){} public void close(){} }''',
 'android/graphics/RectF.java': '''package android.graphics; public class RectF { public void set(float l,float t,float r,float b){} }''',
 'org/json/JSONObject.java': '''package org.json; import java.util.*; public class JSONObject { Map<String,Object> m=new HashMap<>(); public JSONObject put(String k,Object v){m.put(k,v);return this;} public JSONArray optJSONArray(String k){return (JSONArray)m.get(k);} public long optLong(String k,long d){Object v=m.get(k);return v==null?d:((Number)v).longValue();} public int optInt(String k,int d){Object v=m.get(k);return v==null?d:((Number)v).intValue();} }''',
 'org/json/JSONArray.java': '''package org.json; import java.util.*; public class JSONArray { List<JSONObject> a=new ArrayList<>(); public JSONArray put(JSONObject o){a.add(o);return this;} public int length(){return a.size();} public JSONObject optJSONObject(int i){return a.get(i);} }''',
@@ -52,6 +52,23 @@ public class TimingHarness {
   c.now=4000; SystemClock.now=9000; v.frame(); SystemClock.now=9500; v.frame();
   if(b.hits!=1)throw new AssertionError("pause must break active hold and preserve later input; hits="+b.hits);
  }
+ static void presentationMappedInput() {
+  Clock c=new Clock(){public long positionAtUptimeMs(long eventUptime,long finishObservedUptime){return 1000;}};
+  Callbacks b=new Callbacks(); View v=new View(new JSONObject().put("notes",new JSONArray().put(note(1000,0,0))),c,b);
+  c.now=1800; SystemClock.now=1800; v.frame();
+  v.onTouchEvent(new MotionEvent(0,1,1700,59,600));
+  c.now=4000; SystemClock.now=4000; v.frame(); SystemClock.now=4500; v.frame();
+  if(b.hits!=1)throw new AssertionError("event must use the supplied presentation-time mapping");
+ }
+ static void timingWeightedScore() {
+  Clock c=new Clock(); Callbacks b=new Callbacks(); JSONArray a=new JSONArray().put(note(1000,0,0)).put(note(2000,3,0)).put(note(2800,1,300)); View v=new View(new JSONObject().put("notes",a),c,b);
+  c.now=1000; SystemClock.now=1000; v.onTouchEvent(new MotionEvent(0,1,1000,59,600));
+  c.now=1900; SystemClock.now=1900; v.onTouchEvent(new MotionEvent(0,2,1900,341,600));
+  c.now=2700; SystemClock.now=2700; v.onTouchEvent(new MotionEvent(0,3,2700,153,600));
+  c.now=3100; SystemClock.now=3100; v.onTouchEvent(new MotionEvent(1,3,3100,153,600));
+  c.now=4000; SystemClock.now=4000; v.frame(); SystemClock.now=4500; v.frame();
+  if(b.hits!=3 || b.score!=2400)throw new AssertionError("timing grades should weight accuracy: hits="+b.hits+", score="+b.score);
+ }
  public static void main(String[] args){
   check("window early boundary",1,new JSONObject[]{note(1000,0,0)},new Event(0,1,0,850,850));
   check("window late boundary",1,new JSONObject[]{note(1000,0,0)},new Event(0,1,0,1150,1150));
@@ -66,6 +83,8 @@ public class TimingHarness {
   int dropped=run(1,sparse,new Event[]{new Event(0,1,0,1000,1000),new Event(0,2,3,2000,2000)});
   if(dropped!=2)throw new AssertionError("frame drops changed judgments: "+dropped);
   pauseResume();
+  presentationMappedInput();
+  timingWeightedScore();
   System.out.println("GameView timing tests passed at 60/90/120 Hz, with dropped frames and pause/resume");
  }
 }'''

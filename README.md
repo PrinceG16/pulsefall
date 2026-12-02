@@ -1,12 +1,12 @@
 # Pulsefall
 
-Pulsefall is an offline, portrait four-lane Android rhythm-game prototype. It includes a full CC0 recording of Beethoven's *Für Elise* as a starter, three automatically generated charts, and tools for preparing a ZIP of locally held audio. The starter is not part of the Spotify top 100.
+Pulsefall is a portrait four-lane Android rhythm game. It includes a CC0 recording of Beethoven's *Für Elise*, and can download a prepared pack with Vance Joy's *Riptide* (ranked #16 in the saved Spotify catalog). Each has three automatically generated charts. It also includes tools for preparing a ZIP of locally held audio.
 
 ## Current status and limitations
 
-This is **not yet the complete, playtested game requested in the brief**. The starter's charts passed structural checks, but have not been listening-reviewed or playtested. The generator detects attacks and estimates tempo; it does not yet transcribe melody, detect sections or generate authored holds and chords. The Kworb snapshot contains 100 ranked tracks, but **0/100** have validated playable recordings. YouTube access failed in this environment; only the first ranked track was actually attempted. [The unresolved list](catalog/UNRESOLVED.md) names all entries and [the attempt report](catalog/ATTEMPT.md) records what was checked. The discovery script currently searches Topic candidates only, without the requested alternate-source fallback.
+This is **not yet the complete, playtested game requested in the brief**. The prepared charts passed structural checks, but have not been listening-reviewed or playtested. The generator detects attacks, estimates tempo, and conservatively suggests holds and repeated rhythmic shapes; it does not transcribe melody or produce authored charts. The downloadable *Riptide* recording fully decoded and was matched against an album preview, but its Android gameplay is not yet verified. The remaining ranked recordings have not been validated as playable. [The unresolved list](catalog/UNRESOLVED.md) and [attempt report](catalog/ATTEMPT.md) describe the evidence and remaining gaps.
 
-The Android presentation clock and touch judge are implemented, but no physical-device latency or drift has been measured and no complete song has been playtested. JVM tests with a simulated clock are not Android or acoustic measurements. The pack generator runs on a computer and the phone imports the resulting ZIP; it does not analyze a folder directly on the phone.
+The Android presentation clock and touch judge are implemented, but no physical-device latency or drift has been measured and no complete song has been playtested. An earlier two-song build installed on an Android 8 software emulator, imported both recordings, and rendered the *Für Elise* game screen with airplane mode enabled. The emulator had audio disabled, so this did not verify audible output or timing feel. JVM tests with a simulated clock are not Android or acoustic measurements. The pack generator runs on a computer and the phone imports the resulting ZIP; it does not analyze a folder directly on the phone.
 
 ## Build
 
@@ -20,7 +20,7 @@ For a release, provide a persistent signing identity outside the repository via 
 
 ## Music and catalog
 
-See [music preparation](tools/README.md) for dependencies, local folder preparation, corrections, licensing and import instructions. The bundled recording is [V. Gao's CC0 performance](https://commons.wikimedia.org/wiki/File:FurElise.ogg). `python3 catalog/refresh.py` retrieves a new dated Kworb snapshot; it does not download recordings. Discovery is optional and requires `yt-dlp` and FFmpeg; see `python3 catalog/discover.py --help` and its limitations above.
+See [music preparation](tools/README.md) for dependencies, local folder preparation, corrections, licensing and import instructions. The bundled starter is [V. Gao's CC0 performance](https://commons.wikimedia.org/wiki/File:FurElise.ogg). The downloadable pack contains [Big Beat Records' recording of *Riptide*](https://soundcloud.com/wearebigbeat/vance-joy-riptide), which the project owner confirmed permission to redistribute. `python3 catalog/refresh.py` retrieves a new dated Kworb snapshot; it does not download recordings. Discovery is optional and requires `yt-dlp` and FFmpeg; see `python3 catalog/discover.py --help` and its limitations above.
 
 ## Checks
 

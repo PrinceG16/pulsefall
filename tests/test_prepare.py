@@ -82,5 +82,53 @@ class PreparationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'decode failed'):
                 p.decode(path)
 
+    def test_sustained_tone_produces_hold_without_filling_the_rest(self):
+        rate = p.SAMPLE_RATE
+        samples = np.zeros(rate * 5, dtype=np.float32)
+        for start_ms, frequency in ((1000, 440), (3000, 660)):
+            t = np.arange(rate) / rate
+            start = start_ms * rate // 1000
+            samples[start:start + rate] = .3 * np.sin(2 * np.pi * frequency * t)
+        onsets, _ = p.detect(samples)
+        holds = p.detect_sustains(samples, onsets)
+        # The held tones stop at 2s and 4s, with rests after them. No numerical
+        # flux ripples within a steady tone may become spurious attacks.
+        self.assertEqual(len(holds), 2)
+        for expected_start in (1000, 3000):
+            start = min(holds, key=lambda v: abs(v - expected_start))
+            self.assertLessEqual(abs(start - expected_start), 30)
+            self.assertGreaterEqual(holds[start], 700)
+            self.assertLessEqual(start + holds[start], expected_start + 1000)
+        self.assertFalse(any(1100 < t < 1900 or 3100 < t < 3900 for t, _ in onsets))
+        notes = p.make_notes(onsets, 5000, 'Normal', holds)
+        self.assertEqual(sum(n['durationMs'] > 0 for n in notes), 2)
+
+    def test_broadband_noise_does_not_become_a_pitched_hold(self):
+        rng = np.random.default_rng(17)
+        samples = np.zeros(p.SAMPLE_RATE * 3, dtype=np.float32)
+        samples[p.SAMPLE_RATE:2 * p.SAMPLE_RATE] = rng.normal(0, .15, p.SAMPLE_RATE)
+        self.assertEqual(p.detect_sustains(samples, [(1000, 1), (2000, 1)]), {})
+
+    def test_repeated_rhythm_reuses_lanes_despite_offset_in_sequence(self):
+        # The two four-note fragments have identical rhythm but occur at
+        # different indexes, so a fixed repeating lane cycle is insufficient.
+        times = [500, 770, 1250, 1580, 2130, 3000, 3200, 3600, 3900,
+                 4800, 5500, 5700, 6100, 6400]
+        notes = [{'timeMs': t, 'lane': 0, 'durationMs': 0} for t in times]
+        self.assertGreaterEqual(p.apply_motifs(notes), 1)
+        self.assertEqual([n['lane'] for n in notes[5:9]], [n['lane'] for n in notes[10:14]])
+
+    def test_difficulty_levels_select_progressively_more_attacks(self):
+        onsets = [(500 + i * 150, 1.0 + (i % 5)) for i in range(30)]
+        counts = [len(p.make_notes(onsets, 6000, d)) for d in ('Easy', 'Normal', 'Hard')]
+        self.assertLess(counts[0], counts[1])
+        self.assertLess(counts[1], counts[2])
+
+    def test_abrupt_density_spike_is_reported(self):
+        times = [100, 2100, 4100, 6100, 8100] + [10000 + 200 * i for i in range(9)]
+        notes = [{'timeMs': t, 'lane': i % 4, 'durationMs': 0} for i, t in enumerate(times)]
+        chart = {'durationMs': 13000, 'difficulties': {d: {'notes': notes} for d in ('Easy', 'Normal', 'Hard')}}
+        self.assertIn('abrupt density spike', ' '.join(p.validate_chart(chart)))
+
 if __name__ == '__main__':
     unittest.main()

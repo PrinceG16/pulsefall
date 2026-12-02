@@ -3,19 +3,38 @@
     {
       "file": "Bundled remux of Wikimedia Commons FurElise.ogg",
       "title": "Für Elise",
-      "artist": "Beethoven",
+      "artist": "Ludwig van Beethoven (performed by V. Gao)",
       "rank": null,
       "sha256": "7364935889cd997e119a6d2ba1725d6a70c1b261b21377c82b892b64393c207b",
       "analysis": {
         "estimatedBpm": 142.9,
         "beatConfidence": 0.147,
         "onsetCount": 761,
-        "warning": "automatic chart requires listening review"
+        "warning": "automatic chart requires listening review",
+        "sustainedCandidates": 0
       },
       "source": "https://commons.wikimedia.org/wiki/File:FurElise.ogg",
-      "sourceLicense": "CC0"
+      "sourceLicense": "CC0",
+      "destination": "APK starter"
+    },
+    {
+      "file": "Riptide release music pack recording",
+      "title": "Riptide",
+      "artist": "Vance Joy",
+      "rank": 16,
+      "sha256": "490067f88952d26fd5bf0fcf5ca2cb777f28ad62a12dfd46ac45b5c3807b40c9",
+      "analysis": {
+        "estimatedBpm": 200.0,
+        "beatConfidence": 0.2811,
+        "onsetCount": 913,
+        "warning": "tempo estimate at search boundary; check for half/double tempo and review manually",
+        "sustainedCandidates": 1
+      },
+      "source": "https://soundcloud.com/wearebigbeat/vance-joy-riptide",
+      "rights": "User confirmed permission to redistribute this recording",
+      "destination": "separate GitHub Release music-pack.zip"
     }
   ],
   "failed": [],
-  "note": "Automatic charts require listening review. Catalog matches are provisional; verify recording version and duration."
+  "note": "All automatic charts require listening review. Source recording identity is documented separately; rank matches are not themselves proof of recording version."
 }

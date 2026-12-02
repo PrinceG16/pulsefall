@@ -2,7 +2,7 @@
 
 Snapshot: 2026-12-02T11:57:21+00:00; source: https://kworb.net/spotify/songs.html
 
-No song below is counted as playable. Neither complete recording nor a matching validated chart has been obtained for any listed entry. YouTube and YouTube Music requests from this environment returned HTTP CONNECT 403. The iTunes catalog was reachable for metadata, but its preview is not a full recording. Individual songs have not all been independently searched or validated; these are source-access and acquisition limitations, not a claim that any song does not exist.
+No song below is counted as playable. A full recording has been acquired and decoded for rank 16, but device playback and chart quality remain unverified. The other 99 entries have no acquired full recording or validated chart. YouTube and YouTube Music requests from this environment returned HTTP CONNECT 403. The iTunes catalog was reachable for metadata, but its preview is not a full recording. Individual songs have not all been independently searched or validated; these are source-access and acquisition limitations, not a claim that any song does not exist.
 
 | Rank | Artist | Title | Reason |
 | ---: | --- | --- | --- |
@@ -21,7 +21,7 @@ No song below is counted as playable. Neither complete recording nor a matching 
 | 13 | Billie Eilish | BIRDS OF A FEATHER | Full audio and chart not acquired or validated. |
 | 14 | Coldplay | Yellow | Full audio and chart not acquired or validated. |
 | 15 | Lord Huron | The Night We Met | Full audio and chart not acquired or validated. |
-| 16 | Vance Joy | Riptide | Full audio and chart not acquired or validated. |
+| 16 | Vance Joy | Riptide | Full audio decoded; chart and device playability remain unverified. |
 | 17 | Imagine Dragons | Believer | Full audio and chart not acquired or validated. |
 | 18 | Glass Animals | Heat Waves | Full audio and chart not acquired or validated. |
 | 19 | The Chainsmokers | Closer | Full audio and chart not acquired or validated. |

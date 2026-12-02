@@ -108,7 +108,9 @@ def detect(samples: np.ndarray) -> tuple[list[tuple[int, float]], dict]:
     # Adaptive local threshold rejects low-level noise while retaining quiet intros.
     padded = np.pad(flux, 25, mode='edge')
     local = np.mean(np.lib.stride_tricks.sliding_window_view(padded, 51), axis=1)
-    threshold = np.maximum(local * 1.45, np.quantile(flux, .45))
+    # Suppress numerical phase ripple in steady tones, which otherwise looks
+    # like a run of rapid attacks when the local average approaches zero.
+    threshold = np.maximum(np.maximum(local * 1.45, np.quantile(flux, .45)), float(flux.max()) * .001)
     peaks = np.where((flux[1:-1] > flux[:-2]) & (flux[1:-1] >= flux[2:]) &
                      (flux[1:-1] > threshold[1:-1]) & (rms[1:-1] > .002))[0] + 1
     # Peak time is referenced to the start of the analysis frame, not its center;
@@ -132,29 +134,111 @@ def detect(samples: np.ndarray) -> tuple[list[tuple[int, float]], dict]:
         correlations.append(float(np.dot(env[:-lag], env[lag:]) / denom) if denom else 0)
     best = int(np.argmax(correlations)) + 30
     confidence = max(0.0, correlations[best - 30])
+    if best in (30, 92):
+        warning = 'tempo estimate at search boundary; check for half/double tempo and review manually'
+    elif confidence < .08:
+        warning = 'weak beat detection; review manually'
+    else:
+        warning = 'automatic chart requires listening review'
     info = {'estimatedBpm': round(6000 / best, 1), 'beatConfidence': round(confidence, 4),
-            'onsetCount': len(onsets), 'warning': 'weak beat detection; review manually' if confidence < .08 else 'automatic chart requires listening review'}
+            'onsetCount': len(onsets), 'warning': warning}
     return onsets, info
 
 
-def make_notes(onsets: list[tuple[int, float]], duration_ms: int, difficulty: str) -> list[dict]:
+def detect_sustains(samples: np.ndarray, onsets: list[tuple[int, float]]) -> dict[int, int]:
+    """Conservatively find isolated, stable pitched sounds after detected attacks.
+
+    This is not vocal separation: polyphonic mixtures may conceal a vocal hold.
+    A hold ends before the next detected attack, in silence, or when the dominant
+    pitch changes. Reject broad-band sounds and very short tones.
+    """
+    result = {}
+    length_ms = len(samples) * 1000 // SAMPLE_RATE
+    frame = 2048
+    window = np.hanning(frame)
+    freq = np.fft.rfftfreq(frame, 1 / SAMPLE_RATE)
+    bins = np.flatnonzero((freq >= 100) & (freq <= 1800))
+    for i, (start, _) in enumerate(onsets):
+        next_attack = onsets[i + 1][0] if i + 1 < len(onsets) else length_ms
+        end_limit = min(next_attack - 100, length_ms, start + 2500)
+        if end_limit - start < 700:
+            continue
+        initial_pitch, initial_rms, last_end = None, None, start
+        for ms in range(start + 50, end_limit - 127, 40):
+            offset = ms * SAMPLE_RATE // 1000
+            fragment = samples[offset:offset + frame]
+            if len(fragment) != frame:
+                break
+            rms = float(np.sqrt(np.mean(fragment * fragment)))
+            power = np.abs(np.fft.rfft(fragment * window)) ** 2
+            band = power[bins]
+            peak_index = int(np.argmax(band))
+            concentration = float(band[max(0, peak_index - 1):peak_index + 2].sum() / max(power.sum(), 1e-20))
+            pitch = float(freq[bins[peak_index]])
+            if initial_pitch is None:
+                initial_pitch, initial_rms = pitch, rms
+            if (rms < max(.004, initial_rms * .2) or concentration < .35 or
+                    abs(12 * math.log2(pitch / initial_pitch)) > 1):
+                break
+            last_end = ms + int(frame * 1000 / SAMPLE_RATE)
+        hold_ms = min(last_end, end_limit) - start
+        if hold_ms >= 700:
+            result[start] = hold_ms
+    return result
+
+
+def apply_motifs(notes: list[dict]) -> int:
+    """Repeat lane shapes for matching four-attack rhythmic fragments.
+
+    Similar spacing is only evidence of similar rhythm, not proof of a repeated
+    chorus or the same melody. Avoid overlapping source and destination windows.
+    """
+    motif = (0, 2, 1, 3, 1, 2, 0, 3)
+    for i, note in enumerate(notes):
+        note['lane'] = motif[i % len(motif)]
+    matches = 0
+    i = 4
+    while i + 3 < len(notes):
+        current = [notes[i + k + 1]['timeMs'] - notes[i + k]['timeMs'] for k in range(3)]
+        chosen = None
+        for j in range(i - 4, -1, -1):
+            previous = [notes[j + k + 1]['timeMs'] - notes[j + k]['timeMs'] for k in range(3)]
+            if all(abs(a - b) <= max(35, int(b * .1)) for a, b in zip(current, previous)):
+                chosen = j
+                break
+        if chosen is None:
+            i += 1
+            continue
+        for k in range(4):
+            notes[i + k]['lane'] = notes[chosen + k]['lane']
+        matches += 1
+        i += 4
+    return matches
+
+
+def make_notes(onsets: list[tuple[int, float]], duration_ms: int, difficulty: str,
+               sustains: dict[int, int] | None = None) -> list[dict]:
     if not onsets:
         return []
     gap = {'Easy': 450, 'Normal': 245, 'Hard': 145}[difficulty]
+    sustains = sustains or {}
     # Stronger events win in each conflict window; do not alter timestamps.
+    # Easy and Normal further favour salient attacks without suppressing sparse
+    # passages: weak attacks survive if the preceding gap is already long.
+    salience = float(np.quantile([v for _, v in onsets], {'Easy': .45, 'Normal': .2, 'Hard': 0}[difficulty]))
     notes = []
-    for t, strength in onsets:
-        if t < 250 or t >= duration_ms - 100:
-            continue
-        if notes and t - notes[-1]['timeMs'] < gap:
-            if strength > notes[-1]['_strength'] * 1.25:
-                notes[-1]['timeMs'], notes[-1]['_strength'] = t, strength
-            continue
-        # A repeating four-lane motif gives phrases a consistent spatial shape.
-        # No algorithmic claim is made that this is vocal or melodic transcription.
-        lane = (0, 2, 1, 3, 1, 2, 0, 3)[len(notes) % 8]
-        notes.append({'timeMs': t, 'lane': lane, 'durationMs': 0, '_strength': strength})
+    candidates = [(t, strength) for t, strength in onsets if 250 <= t < duration_ms - 100]
+    # Choose stronger candidates first, then fill long gaps with quiet attacks.
+    # Unlike sliding replacement, this cannot move the comparison window
+    # forward repeatedly and accidentally discard an entire rising phrase.
+    for t, strength in sorted(candidates, key=lambda v: (-v[1], v[0])):
+        required_gap = gap if strength >= salience else 2 * gap
+        if all(abs(t - n['timeMs']) >= required_gap for n in notes):
+            notes.append({'timeMs': t, 'lane': 0, 'durationMs': 0, '_strength': strength})
+    notes.sort(key=lambda n: n['timeMs'])
+    apply_motifs(notes)
     for n in notes:
+        n['durationMs'] = sustains.get(n['timeMs'], 0)
         del n['_strength']
     return notes
 
@@ -196,6 +280,17 @@ def validate_chart(chart: dict) -> list[str]:
                 j += 1
             if j - i > 8:
                 errors.append(f'{difficulty}: density exceeds 8 notes/second at {times[i]}'); break
+        # Compare a two-second burst with typical active two-second windows;
+        # ignore silence and require at least eight notes to avoid flagging a
+        # normal sparse pickup. This is a review guard, not a musical judgment.
+        windows = {}
+        for t in times:
+            windows[t // 2000] = windows.get(t // 2000, 0) + 1
+        if len(windows) >= 4:
+            baseline = float(np.median(list(windows.values())))
+            for bucket, count in windows.items():
+                if count >= 8 and count > 3 * baseline:
+                    errors.append(f'{difficulty}: abrupt density spike near {bucket * 2000}'); break
     return errors
 
 
@@ -207,9 +302,11 @@ def prepare(source: Path, dest: Path, rows: list[dict], corrections: dict | None
     meta = metadata(source)
     match = match_catalog(meta, rows)
     onsets, analysis = detect(samples)
+    sustains = detect_sustains(samples, onsets)
+    analysis['sustainedCandidates'] = len(sustains)
     chart = {'title': meta['title'], 'artist': meta['artist'], 'audio': 'audio' + source.suffix.lower(),
              'sha256': digest, 'durationMs': duration_ms,
-             'difficulties': {d: {'notes': make_notes(onsets, duration_ms, d)} for d in ('Easy', 'Normal', 'Hard')},
+             'difficulties': {d: {'notes': make_notes(onsets, duration_ms, d, sustains)} for d in ('Easy', 'Normal', 'Hard')},
              'analysis': analysis}
     if match:
         chart['rank'] = int(match['rank'])

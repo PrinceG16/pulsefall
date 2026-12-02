@@ -2,22 +2,63 @@ package com.example.pulsefall;
 
 import android.media.*;
 import android.os.SystemClock;
+import android.os.Build;
 import java.io.*;
 import java.nio.ByteBuffer;
+import java.util.Locale;
 
 /** Decode before play, then use AudioTrack's presentation timestamp as the game clock. */
 final class AudioClock implements AutoCloseable {
     private final File pcm;
     private final int sampleRate, channels;
     private final long frameCount;
+    private final boolean deletePcmOnClose;
     private AudioTrack track;
     private Thread writer;
     private volatile boolean closed, playing;
     private volatile long frozenFrames;
     private volatile long submittedBytes;
+    // Timestamps from before a pause are invalid until AudioTrack provides a new one.
+    private long timestampFloorNanos;
 
     private AudioClock(File pcm, int sampleRate, int channels, long frames) {
-        this.pcm=pcm; this.sampleRate=sampleRate; this.channels=channels; this.frameCount=frames;
+        this(pcm,sampleRate,channels,frames,true);
+    }
+    private AudioClock(File pcm,int sampleRate,int channels,long frames,boolean deletePcmOnClose) {
+        this.pcm=pcm;this.sampleRate=sampleRate;this.channels=channels;this.frameCount=frames;this.deletePcmOnClose=deletePcmOnClose;
+    }
+    private static AudioClock cached(File pcm,File meta,String fingerprint) {
+        PcmCacheRecord record=PcmCacheRecord.read(pcm,meta,fingerprint);
+        return record==null?null:new AudioClock(pcm,record.sampleRate,record.channels,record.frames,false);
+    }
+    static AudioClock decodeCached(File source,File cache,String fingerprint) throws IOException {
+        String hash=fingerprint.toLowerCase(Locale.US);
+        if(!hash.matches("[a-f0-9]{64}"))throw new IOException("Invalid audio fingerprint");
+        try {if(!SongStore.hash(source).equals(hash))throw new IOException("Audio fingerprint does not match chart");}
+        catch(IOException e){throw e;}catch(Exception e){throw new IOException("Cannot verify audio fingerprint",e);}
+        String name="decoded-"+hash+"-"+Integer.toHexString(Build.FINGERPRINT.hashCode());
+        File pcm=new File(cache,name+".pcm"),meta=new File(cache,name+".meta");
+        synchronized(AudioClock.class){AudioClock hit=cached(pcm,meta,hash);if(hit!=null)return hit;}
+        AudioClock decoded=decode(source,cache);
+        boolean retainDecoded=false;
+        try {
+            try {if(!SongStore.hash(source).equals(hash))throw new IOException("Audio changed during decoding");}
+            catch(IOException e){throw e;}catch(Exception e){throw new IOException("Cannot verify decoded audio",e);}
+            synchronized(AudioClock.class) {
+                AudioClock hit=cached(pcm,meta,hash);if(hit!=null)return hit;
+                File temporaryMeta=File.createTempFile("decoded-", ".meta.tmp",cache);
+                try {
+                    try(FileOutputStream file=new FileOutputStream(temporaryMeta);DataOutputStream out=new DataOutputStream(file)) {
+                        out.writeUTF(hash);out.writeInt(decoded.sampleRate);out.writeInt(decoded.channels);out.writeLong(decoded.pcm.length());out.flush();file.getFD().sync();
+                    }
+                    // A metadata file is the commit marker; stale or interrupted data is never reused.
+                    meta.delete();pcm.delete();
+                    if(!decoded.pcm.renameTo(pcm)) {retainDecoded=true;return decoded;}
+                    if(!temporaryMeta.renameTo(meta)){pcm.delete();throw new IOException("Cannot commit decoded audio cache");}
+                    return new AudioClock(pcm,decoded.sampleRate,decoded.channels,decoded.frameCount,false);
+                } finally {temporaryMeta.delete();}
+            }
+        } finally {if(!retainDecoded)decoded.close();}
     }
     static AudioClock decode(File source, File cache) throws IOException {
         MediaExtractor extractor=new MediaExtractor(); MediaCodec codec=null;
@@ -39,6 +80,7 @@ final class AudioClock implements AutoCloseable {
             boolean inDone=false,outDone=false; MediaCodec.BufferInfo info=new MediaCodec.BufferInfo();
             try (OutputStream out=new BufferedOutputStream(new FileOutputStream(pcm))) {
                 while(!outDone) {
+                    if(Thread.currentThread().isInterrupted()) throw new InterruptedIOException("Audio decoding cancelled");
                     if(!inDone) {
                         int ix=codec.dequeueInputBuffer(10000);
                         if(ix>=0) { ByteBuffer b=codec.getInputBuffer(ix); b.clear(); int n=extractor.readSampleData(b,0);
@@ -71,7 +113,7 @@ final class AudioClock implements AutoCloseable {
                 new AudioFormat.Builder().setSampleRate(sampleRate).setChannelMask(channel).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build(),
                 Math.max(min, sampleRate*channels*2/4), AudioTrack.MODE_STREAM, AudioManager.AUDIO_SESSION_ID_GENERATE);
         if(track.getState()!=AudioTrack.STATE_INITIALIZED) throw new IOException("Audio output unavailable");
-        track.play(); playing=true;
+        timestampFloorNanos=System.nanoTime(); track.play(); playing=true;
         // Keep a stable reference: close() can clear the field while a blocking
         // write is returning on this thread.
         final AudioTrack output=track;
@@ -80,14 +122,25 @@ final class AudioClock implements AutoCloseable {
         } catch(IOException | IllegalStateException ignored) { /* Output may be released while closing. */ } },"song-audio"); writer.start();
     }
     synchronized long positionMs() {
+        return positionAtUptimeMs(SystemClock.uptimeMillis());
+    }
+    synchronized long positionAtUptimeMs(long eventUptimeMs) {
         if(track==null) return 0;
         long frames;
         if(!playing) frames=frozenFrames;
         else {
             AudioTimestamp stamp=new AudioTimestamp();
-            if(track.getTimestamp(stamp)) {
-                frames=stamp.framePosition + Math.max(0,System.nanoTime()-stamp.nanoTime)*sampleRate/1000000000L;
-            } else frames=track.getPlaybackHeadPosition() & 0xffffffffL;
+            long nowUptime=SystemClock.uptimeMillis();
+            long nowNanos=System.nanoTime();
+            long eventNanos=nowNanos + (Math.min(eventUptimeMs,nowUptime)-nowUptime)*1000000L;
+            if(track.getTimestamp(stamp) && stamp.nanoTime>=timestampFloorNanos) {
+                frames=PresentationClock.frameAt(stamp.framePosition,stamp.nanoTime,eventNanos,
+                        sampleRate,submittedBytes/(2L*channels),frameCount);
+            } else {
+                long head=track.getPlaybackHeadPosition() & 0xffffffffL;
+                frames=PresentationClock.frameAt(head,nowNanos,eventNanos,sampleRate,
+                        submittedBytes/(2L*channels),frameCount);
+            }
             // Extrapolating a stale timestamp through an underrun must not
             // advance the game beyond the audio submitted to the device.
             frames=Math.min(Math.min(frameCount,submittedBytes/(2L*channels)),Math.max(0,frames));
@@ -97,6 +150,6 @@ final class AudioClock implements AutoCloseable {
     long durationMs() {return frameCount*1000L/sampleRate;}
     boolean isPlaying() {return playing;}
     synchronized void pause() {if(track!=null && playing) {frozenFrames=positionMs()*sampleRate/1000L; track.pause(); playing=false;}}
-    synchronized void resume() {if(track!=null && !playing && !closed) {track.play(); playing=true;}}
-    @Override public synchronized void close() {closed=true; playing=false; if(track!=null) {try {track.pause();track.flush();track.stop();} catch(Exception ignored) {} track.release(); track=null;} pcm.delete();}
+    synchronized void resume() {if(track!=null && !playing && !closed) {timestampFloorNanos=System.nanoTime();track.play(); playing=true;}}
+    @Override public synchronized void close() {closed=true; playing=false; if(track!=null) {try {track.pause();track.flush();track.stop();} catch(Exception ignored) {} track.release(); track=null;} if(deletePcmOnClose)pcm.delete();}
 }
